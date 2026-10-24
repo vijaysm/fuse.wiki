@@ -53,7 +53,8 @@ built executables, [Coupling codes written in different languages](Mixing-langua
 
 [Worked examples](Examples) lists the complete programs: [mms_pair: explicit coupling, verified against a manufactured solution](Mms-pair), [dn_heat: implicit coupling, Dirichlet-Neumann, iterated to a fixed point](Dn-heat), [Gray-Scott: two species, one grid, two clocks](Gray-scott),
 [Brusselator: multirate implicit coupling and separately built executables](Brusselator), [FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel), [petsc_reaction_diffusion: a PETSc-object LinearizationToken](Petsc-reaction-diffusion), [layout_driver: try processor-set layouts from the command line](Layout-driver) and
-[Demo B: two unmodified HDF5 programs coupled by interception](Demo-b).
+[Demo B: two unmodified HDF5 programs coupled by interception](Demo-b). [Example portfolio](Portfolio) tours them in a reading order, with a capability matrix and a
+"learn X, read Y" index.
 
 ## For power users
 

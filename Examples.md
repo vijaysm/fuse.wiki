@@ -107,6 +107,7 @@ Rows that need PETSc carry the additional label `petsc` (`ctest -L petsc`).
 
 ## See also
 
+- [Example portfolio](Portfolio) for a curated reading order, a capability matrix and a "learn X, read Y" index.
 - [Getting started](Getting-started) and [Quickstart](Quickstart) for a first coupling.
 - [Cookbook](Cookbook) for short recipes.
 - [Building FUSE](Build) for build options and presets.

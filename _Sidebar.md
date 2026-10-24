@@ -28,6 +28,7 @@
 - [Several sources writing one field](Combining-writers)
 - [Working with field data](Field-pipeline)
 - [Worked examples](Examples)
+- [Example portfolio](Portfolio)
 - [mms_pair: explicit coupling, verified against a manufactured solution](Mms-pair)
 - [dn_heat: implicit coupling, Dirichlet-Neumann, iterated to a fixed point](Dn-heat)
 - [petsc_reaction_diffusion: a PETSc-object LinearizationToken](Petsc-reaction-diffusion)

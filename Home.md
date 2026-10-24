@@ -13,7 +13,7 @@ many MPI ranks, in one executable or several.
 | You want to | Read |
 |---|---|
 | Build FUSE, run a coupling and learn to read what it prints | [Getting started](Getting-started), then [Quickstart](Quickstart) and [Concepts](Concepts) |
-| Do a specific task | [Cookbook](Cookbook), [Examples](Examples), [Troubleshooting](Troubleshooting) |
+| Do a specific task | [Cookbook](Cookbook), [Examples](Examples), [Portfolio](Portfolio), [Troubleshooting](Troubleshooting) |
 | Run at scale or reproducibly | [Power-user guide](Power-users), [Placement](Placement), [Build guide](Build) |
 | Write your own coupled problem | [Graph programming](Graph-programming), [Writing a component](Component-interface), [Drivers](Drivers), [YAML reference](Yaml) |
 | Understand what FUSE compiles and runs | [IR and execution plan](Ir), [Runtime](Runtime), [Environment variables](Environment) |
@@ -52,6 +52,7 @@ many MPI ranks, in one executable or several.
 - [Several sources writing one field](Combining-writers)
 - [Working with field data](Field-pipeline)
 - [Worked examples](Examples)
+- [Example portfolio](Portfolio)
 - [mms_pair: explicit coupling, verified against a manufactured solution](Mms-pair)
 - [dn_heat: implicit coupling, Dirichlet-Neumann, iterated to a fixed point](Dn-heat)
 - [petsc_reaction_diffusion: a PETSc-object LinearizationToken](Petsc-reaction-diffusion)

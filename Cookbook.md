@@ -133,7 +133,8 @@ Each example is a complete program with its problem statement, expected output a
 | [petsc_reaction_diffusion: a PETSc-object LinearizationToken](Petsc-reaction-diffusion) | Newton with PETSc |
 | [Demo B: two unmodified HDF5 programs coupled by interception](Demo-b), [layout_driver: try processor-set layouts from the command line](Layout-driver) | Placement and layout |
 
-[Worked examples](Examples) lists them with their ctest names.
+[Worked examples](Examples) lists them with their ctest names, and [Example portfolio](Portfolio) tours them in a reading
+order with a capability matrix.
 
 
 ---
