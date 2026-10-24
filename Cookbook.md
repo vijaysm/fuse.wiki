@@ -1,0 +1,121 @@
+# Cookbook
+
+Short recipes for common tasks. Each one shows the smallest piece of code that does the job and
+points to the page or example that covers it in full. Examples named here live under `examples/` and
+run in `ctest`.
+
+## Describe a coupling
+
+**Two components exchanging one field.** [Quickstart](Quickstart) and `examples/mms_pair/main.cpp`.
+
+**Convert units on the way.** Declare each field's unit. If the two are compatible (for example `K`
+and `degC`, or `W` and `kW`) FUSE inserts the scale conversion; if they are not, `validate()` refuses
+the channel.
+
+**Make one transfer conserve its integral.**
+
+```cpp
+const auto ch = g.add_channel("heat_flux", q_out, q_in);
+g.channel(ch).conservative();
+```
+
+Declare `Conservation::Extensive` on both fields. FUSE adds a check to the transfer and counts it in
+`runner.stats()`.
+
+**Couple components with different time steps.** Give each its own `fuse::Rational` step. Choose how
+the fast side is reduced with `.accumulate(...)`: `Mean` for a state, `Integral` for a flux
+([Concepts](Concepts#time)).
+
+**Break a cycle.** Mark one channel of the loop `.lag(1)`, or put the loop in an iteration region.
+`schedule()` names the cycle if you do neither.
+
+**Merge several sources into one field.** [Several sources writing one field](Combining-writers).
+
+**Keep the description in a file.**
+
+```cpp
+const std::string text = fuse::to_yaml(g);
+auto loaded = fuse::from_yaml(text);              // or fuse::load_yaml_file(path)
+```
+
+## See what FUSE built
+
+```cpp
+std::cout << fuse::dump_text(lowered.dag);        // the dataflow graph
+std::cout << sched.plan.to_string();              // the instructions that run
+```
+
+Or run an example with `--dump`. Diff the output across a change to see exactly what the change did
+to the coupling ([Getting started](Getting-started#3-look-at-what-fuse-built)).
+
+## Iterate to convergence
+
+```cpp
+g.iterate({flux, temp})
+    .name("interface")
+    .until(std::move(crit))
+    .max_iterations(200)
+    .accelerate(accel);
+```
+
+Measure every exchanged field, and implement `save_state()` / `restore_state()` in each member. Start
+with Aitken; move to IQN-ILS for harder problems and to Newton when you need a Jacobian-free Newton
+solve. [dn_heat: implicit coupling, Dirichlet-Neumann, iterated to a fixed point](Dn-heat) compares them on one problem and [Deciding when a coupled iteration has converged](Convergence) explains the measures.
+Strongly coupled fluid-structure: `examples/fsi_channel` ([FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel)). Reacting flow with
+PETSc: [petsc_reaction_diffusion: a PETSc-object LinearizationToken](Petsc-reaction-diffusion).
+
+## Couple incommensurate clocks
+
+Components whose steps share no useful period are advanced over a window, iterated as a group
+([Coupling two clocks over a window, not a tick](Coupling-windows)).
+
+## Move data between different meshes
+
+| You need | Read |
+|---|---|
+| A conserved flux between non-matching meshes | [Geometry and the remap ladder](Geometry) |
+| Values one way and loads back across an interface | [Consistent interpolation and conservative load transfer on 1D interfaces](Interface-transfer) |
+| Scattered points with no mesh | [MOAB-free remap for point clouds](Point-cloud-remap) |
+| Reuse expensive weights | [Persisting a transfer map](Transfer-maps) |
+| Field operations on a mesh (merge, derive) | [Working with field data](Field-pipeline) |
+
+## Run on several ranks
+
+Give each component a rank set in its declaration. Overlapping, identical and disjoint sets all work,
+and a separate coupler can do the remapping ([Where a component runs](Placement)). Launch with `mpiexec -n N` on an MPI
+build. A coupling in separately built executables: [Coupling across separately built executables](Multiple-executables).
+
+## Stop and resume
+
+Write state to disk and resume, even on a different number of ranks: [Restart-to-disk](Restart).
+
+## Bring your own code
+
+| Your code is | Use |
+|---|---|
+| A C++ solver you can edit | Implement `fuse::Component` ([Quickstart](Quickstart)) |
+| C, with its own time loop | [Coupling an existing C or C++ code](C-abi) |
+| Fortran | [Coupling an existing Fortran code](Fortran) |
+| A plugin FUSE should drive | [Writing a provider plugin (C and Fortran)](Providers) |
+| Python | [Coupling from Python (`pfuse`)](Python) |
+| Unmodified HDF5 codes | [LowFive: coupling through intercepted HDF5](Lowfive) |
+
+## Study a full application
+
+Each example is a complete program with its problem statement, expected output and pass criteria.
+
+| Example | Shows |
+|---|---|
+| [mms_pair: explicit coupling, verified against a manufactured solution](Mms-pair) | Multirate coupling checked against an exact solution |
+| [dn_heat: implicit coupling, Dirichlet-Neumann, iterated to a fixed point](Dn-heat) | Dirichlet-Neumann iteration and accelerators |
+| [Gray-Scott: two species, one grid, two clocks](Gray-scott) | Reaction-diffusion coupled across components |
+| [Brusselator: multirate implicit coupling and separately built executables](Brusselator) | Oscillating chemistry with a stiff partner |
+| [FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel) | Fluid-structure interaction |
+| [petsc_reaction_diffusion: a PETSc-object LinearizationToken](Petsc-reaction-diffusion) | Newton with PETSc |
+| [Demo B: two unmodified HDF5 programs coupled by interception](Demo-b), [layout_driver: try processor-set layouts from the command line](Layout-driver) | Placement and layout |
+
+[Worked examples](Examples) lists them with their ctest names.
+
+
+---
+*Generated from [`docs/user/cookbook.md`](https://github.com/vijaysm/fuse/blob/main/docs/user/cookbook.md). Edit the repository, not the wiki.*
