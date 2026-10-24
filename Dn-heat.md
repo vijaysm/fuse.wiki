@@ -210,7 +210,7 @@ The output is also byte-identical at any OpenMP thread count.
 `AccelKind::Newton`, selected with `.newton(cfg)` on the iteration region instead of
 `.accelerate(accel)`, solves the same graph with the native Jacobian-free Newton-Krylov coupler
 instead of wrapping a quasi-Newton accelerator around the Picard sweep (see
-[the Newton-Krylov design notes](Dev-Newton-krylov)). The `newton` row runs it on the identical
+[the Newton-Krylov design notes](https://github.com/vijaysm/fuse/blob/main/docs/dev/newton-krylov.md)). The `newton` row runs it on the identical
 affine map every other row solves. The `newton-nl` row (informational) solves a real nonlinearity
 (`beta = 0.1`, a temperature-dependent wall conductivity) to measure Newton's quadratic convergence.
 
@@ -289,7 +289,7 @@ Dirichlet-Neumann pair in the same graph, region `dirichlet_neumann_a` on the na
 region `dirichlet_neumann_b` on PETSc, solved together through one Runner invocation. The
 `[dual-substrate]` lines print both regions' residual histories for the final period and both regions'
 converged flags, and the two converged interface temperatures are checked against each other with the
-same per-period-summed bound. See [the Newton-Krylov design notes](Dev-Newton-krylov).
+same per-period-summed bound. See [the Newton-Krylov design notes](https://github.com/vijaysm/fuse/blob/main/docs/dev/newton-krylov.md).
 
 ## What to try next
 

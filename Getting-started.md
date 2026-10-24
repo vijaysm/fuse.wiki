@@ -161,6 +161,9 @@ advance them in place. [Quickstart](Quickstart) walks through the five stages wi
 |---|---|
 | Understand the model before writing code | [Concepts](Concepts) |
 | Copy a working snippet for a task | [Cookbook](Cookbook) |
+| Write your own component and driver | [Writing a component](Component-interface), [Writing a driver: command line, YAML and configuration](Drivers) |
+| Keep the coupling as a YAML file | [YAML reference](Yaml) |
+| Read or extend the compiled IR and plan | [The operator IR and the execution plan](Ir) |
 | Look up a word | [Glossary](Glossary) |
 | Couple an existing C or Fortran code | [Coupling an existing C or C++ code](C-abi), [Coupling an existing Fortran code](Fortran) |
 | Run on many ranks or across executables | [Where a component runs](Placement), [Coupling across separately built executables](Multiple-executables), [Power-user guide](Power-users) |

@@ -70,7 +70,7 @@ calls `fuse::petsc::ensure_initialized()`.
 The outer sensitivity (`dG/d(interface datum)`, which `linearization()` returns to the Newton coupler)
 is obtained by implicit differentiation of the converged inner solve: one more linear solve against
 the same, already-factored inner Jacobian. For the PETSc half this is wrapped in a 1x1 PETSc `Mat`
-with `fuse::petsc::make_assembled_token()`. See [the Newton-Krylov design notes](Dev-Newton-krylov) for the
+with `fuse::petsc::make_assembled_token()`. See [the Newton-Krylov design notes](https://github.com/vijaysm/fuse/blob/main/docs/dev/newton-krylov.md) for the
 derivation.
 
 ## How the graph is authored

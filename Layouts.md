@@ -5,7 +5,7 @@ with MPI enabled) builds the same
 two-component job [Where a component runs](Placement) describes — comp1 provides a field, comp2 requires it, one
 field transfer — over rank ranges you give it on the command line, rather than in C++. It exists to make a
 processor set's shape and its transport cost visible without writing a fixture, and to give the parallel
-matrix ([Testing](Dev-Testing)) an explicit, CLI-driven axis of coverage at 2, 3 and 4 ranks.
+matrix ([docs/dev/testing.md](https://github.com/vijaysm/fuse/blob/main/docs/dev/testing.md)) an explicit, CLI-driven axis of coverage at 2, 3 and 4 ranks.
 
 ## Command line
 
@@ -82,7 +82,7 @@ ctest -L layout -R layout\\.4\\.   # just the 4-rank cell
 ```
 
 `build-evidence/parallel-matrix.toml`'s `A-LAYOUT` cell records this as a `registration`-kind claim
-against that list — see [Testing](Dev-Testing) for what the parallel matrix does and does not
+against that list — see [docs/dev/testing.md](https://github.com/vijaysm/fuse/blob/main/docs/dev/testing.md) for what the parallel matrix does and does not
 guarantee.
 
 ## The backend behind it
@@ -137,7 +137,7 @@ built `fuse_example_layout_driver` and an `mpiexec` on `PATH` or given via `--mp
 ## See also
 
 - [Where a component runs](Placement) for processor sets and couplers
-- [Testing](Dev-Testing) for the parallel test matrix
+- [docs/dev/testing.md](https://github.com/vijaysm/fuse/blob/main/docs/dev/testing.md) for the parallel test matrix
 
 
 ---

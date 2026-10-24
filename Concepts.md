@@ -161,15 +161,16 @@ Nothing fails silently. FUSE reports problems in three ways, and they are meant 
   weaker behaviour.
 - Internal invariants are checked in every build type, including Release.
 
-Set `FUSE_ON_ERROR=debugger` to open a debugger on the failing rank at the moment it fails
-([Troubleshooting](Troubleshooting#debugging-a-failure)).
+A program that installs the environment error policy (`fuse::set_error_policy(fuse::error_policy_from_environment())`)
+can be told with `FUSE_ON_ERROR=debugger` to open a debugger on the failing rank at the moment it
+fails ([Environment variables and runtime configuration](Environment), [Troubleshooting](Troubleshooting#debugging-a-failure)).
 
 ## Ways in
 
 | You have | Use |
 |---|---|
 | A C++ code you control | The fluent API and `fuse::Component` ([Quickstart](Quickstart)) |
-| A coupling you want to keep as a file | YAML: `fuse::to_yaml(g)`, `fuse::from_yaml(text)`, `fuse::load_yaml_file(path)` |
+| A coupling you want to keep as a file | YAML ([YAML reference](Yaml)): `fuse::to_yaml(g)`, `fuse::from_yaml(text)`, `fuse::load_yaml_file(path)` |
 | An existing C or Fortran code with its own time loop | The participant ABI ([Coupling an existing C or C++ code](C-abi), [Coupling an existing Fortran code](Fortran)) |
 | A plugin FUSE should call | The provider ABI ([Writing a provider plugin (C and Fortran)](Providers)) |
 | Python physics | `pfuse` ([Coupling from Python (`pfuse`)](Python)) |
@@ -181,6 +182,10 @@ run in another executable, because every front end shares one versioned binary d
 ## See also
 
 - [Getting started](Getting-started), [Cookbook](Cookbook), [A map of the public API](Api-overview).
+- [Building a coupling graph in code](Graph-programming) for every declaration, [The operator IR and the execution plan](Ir) for what FUSE compiles them into, and
+  [Running a coupling: Runner, components and statistics](Runtime) for running the result.
+- [Writing a driver: command line, YAML and configuration](Drivers) and [Environment variables and runtime configuration](Environment) for command-line and environment control.
+- [Coupling codes written in different languages](Mixing-languages) for which language entry points work together.
 - [Power-user guide](Power-users) for performance, scale and reproducibility.
 
 

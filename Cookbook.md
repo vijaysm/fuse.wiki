@@ -7,6 +7,8 @@ run in `ctest`.
 ## Describe a coupling
 
 **Two components exchanging one field.** [Quickstart](Quickstart) and `examples/mms_pair/main.cpp`.
+Every declaration and treatment, with its validation codes: [Building a coupling graph in code](Graph-programming). The same graph
+as a file: [YAML reference](Yaml).
 
 **Convert units on the way.** Declare each field's unit. If the two are compatible (for example `K`
 and `degC`, or `W` and `kW`) FUSE inserts the scale conversion; if they are not, `validate()` refuses
@@ -34,9 +36,13 @@ the fast side is reduced with `.accumulate(...)`: `Mean` for a state, `Integral`
 **Keep the description in a file.**
 
 ```cpp
-const std::string text = fuse::to_yaml(g);
-auto loaded = fuse::from_yaml(text);              // or fuse::load_yaml_file(path)
+const fuse::Result<std::string> text = fuse::to_yaml(g);
+if (!text.ok()) { std::cerr << text.error().message << "\n"; return 1; }
+auto loaded = fuse::from_yaml(text.value());      // or fuse::load_yaml_file(path)
 ```
+
+Both return a `fuse::Result`; `loaded.value()` is the graph once `loaded.ok()`. Building and
+editing graphs in code is covered in [Building a coupling graph in code](Graph-programming).
 
 ## See what FUSE built
 
@@ -46,7 +52,8 @@ std::cout << sched.plan.to_string();              // the instructions that run
 ```
 
 Or run an example with `--dump`. Diff the output across a change to see exactly what the change did
-to the coupling ([Getting started](Getting-started#3-look-at-what-fuse-built)).
+to the coupling ([Getting started](Getting-started#3-look-at-what-fuse-built)). [The operator IR and the execution plan](Ir) explains every line of
+both dumps and how to walk the compiled structures from code.
 
 ## Iterate to convergence
 
@@ -89,6 +96,17 @@ build. A coupling in separately built executables: [Coupling across separately b
 
 Write state to disk and resume, even on a different number of ranks: [Restart-to-disk](Restart).
 
+## Write your own executable
+
+A driver that loads a YAML file, takes command-line options, installs the environment error policy
+and runs: [Writing a driver: command line, YAML and configuration](Drivers). Every environment variable and `RunnerConfig` field: [Environment variables and runtime configuration](Environment).
+The full component contract: [Writing a component](Component-interface); the Runner API: [Running a coupling: Runner, components and statistics](Runtime).
+
+## Couple scales, or a learned model
+
+Macro-micro coupling with the features that exist today: [Multiscale coupling](Multiscale). A PyTorch,
+scikit-learn or any callable model as a component: [Learned models and surrogate components](Surrogates).
+
 ## Bring your own code
 
 | Your code is | Use |
@@ -99,6 +117,7 @@ Write state to disk and resume, even on a different number of ranks: [Restart-to
 | A plugin FUSE should drive | [Writing a provider plugin (C and Fortran)](Providers) |
 | Python | [Coupling from Python (`pfuse`)](Python) |
 | Unmodified HDF5 codes | [LowFive: coupling through intercepted HDF5](Lowfive) |
+| Several of the above together | [Coupling codes written in different languages](Mixing-languages) |
 
 ## Study a full application
 

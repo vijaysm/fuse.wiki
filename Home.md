@@ -15,8 +15,11 @@ many MPI ranks, in one executable or several.
 | Build FUSE, run a coupling and learn to read what it prints | [Getting started](Getting-started), then [Quickstart](Quickstart) and [Concepts](Concepts) |
 | Do a specific task | [Cookbook](Cookbook), [Examples](Examples), [Troubleshooting](Troubleshooting) |
 | Run at scale or reproducibly | [Power-user guide](Power-users), [Placement](Placement), [Build guide](Build) |
+| Write your own coupled problem | [Graph programming](Graph-programming), [Writing a component](Component-interface), [Drivers](Drivers), [YAML reference](Yaml) |
+| Understand what FUSE compiles and runs | [IR and execution plan](Ir), [Runtime](Runtime), [Environment variables](Environment) |
+| Couple codes in C, Fortran or Python | [Mixing languages](Mixing-languages), [C ABI](C-abi), [Fortran](Fortran), [Python](Python) |
 | Look up a word | [Glossary](Glossary) |
-| Contribute | [CONTRIBUTING](https://github.com/vijaysm/fuse/blob/main/CONTRIBUTING.md) and the [developer guide](Developer-guide) |
+| Contribute | [CONTRIBUTING](https://github.com/vijaysm/fuse/blob/main/CONTRIBUTING.md) and the [developer guide](https://github.com/vijaysm/fuse/blob/main/docs/dev/index.md) |
 
 ## Contents
 
@@ -26,15 +29,23 @@ many MPI ranks, in one executable or several.
 - [Getting started](Getting-started)
 - [Concepts](Concepts)
 - [Cookbook](Cookbook)
+- [Quickstart](Quickstart)
+- [Building FUSE](Build)
+- [Building a coupling graph in code](Graph-programming)
+- [YAML reference](Yaml)
+- [Writing a component](Component-interface)
+- [Running a coupling: Runner, components and statistics](Runtime)
+- [The operator IR and the execution plan](Ir)
+- [Writing a driver: command line, YAML and configuration](Drivers)
+- [Environment variables and runtime configuration](Environment)
 - [Power-user guide](Power-users)
 - [Troubleshooting](Troubleshooting)
 - [Glossary](Glossary)
-- [Building FUSE](Build)
-- [Quickstart](Quickstart)
 - [A map of the public API](Api-overview)
 - [The fluent API and its rules](Fluent-api)
 - [Where a component runs](Placement)
 - [PE layouts from the command line](Layouts)
+- [Meshes, backends and partitioning](Meshes)
 - [Geometry and the remap ladder](Geometry)
 - [Persisting a transfer map](Transfer-maps)
 - [MOAB-free remap for point clouds](Point-cloud-remap)
@@ -47,6 +58,9 @@ many MPI ranks, in one executable or several.
 - [Restart-to-disk](Restart)
 - [Deciding when a coupled iteration has converged](Convergence)
 - [Coupling two clocks over a window, not a tick](Coupling-windows)
+- [Multiscale coupling](Multiscale)
+- [Learned models and surrogate components](Surrogates)
+- [Linear algebra and Newton-Krylov for users](Linear-algebra)
 - [Consistent interpolation and conservative load transfer on 1D interfaces](Interface-transfer)
 - [Gray-Scott: two species, one grid, two clocks](Gray-scott)
 - [Brusselator: multirate implicit coupling and separately built executables](Brusselator)
@@ -59,38 +73,9 @@ many MPI ranks, in one executable or several.
 - [Writing a provider plugin (C and Fortran)](Providers)
 - [LowFive: coupling through intercepted HDF5](Lowfive)
 - [Coupling across separately built executables](Multiple-executables)
+- [Coupling codes written in different languages](Mixing-languages)
 
 ### Developer guide
 
-- [Developer guide](Developer-guide)
-- [Design invariants](Dev-Invariants)
-- [Layering](Dev-Layering)
-- [Conventions](Dev-Conventions)
-- [One interface for linear operations](Dev-Operators)
-- [Testing](Dev-Testing)
-- [Rank agreement, and why it is an operator](Dev-Rank-agreement)
-- [Errors, invariants and debugging](Dev-Debugging)
-- [Porting an area from `upstream/`](Dev-Porting)
-- [Why the C ABI is one symbol](Dev-Abi-design)
-- [Restart-to-disk and field output: design (Stage A) and Slice 1 implementation record (Stage B)](Dev-Restart)
-- [Partitioning](Dev-Partitioning)
-- [The native distributed mesh](Dev-Native-mesh)
-- [The native mesh backend's remap halo](Dev-Native-halo)
-- [The MOAB backend's covering-set intersection](Dev-Moab-intersection)
-- [Spatial search](Dev-Search)
-- [Distributed linear algebra containers](Dev-Linalg-distributed)
-- [Native Krylov solvers: PCG and GMRES(m)](Dev-Linalg-krylov)
-- [The exact Schur-complement row-band solver](Dev-Schur-slab-solver)
-- [The derivative gate (S7.3)](Dev-Derivative-gate)
-- [The Newton-Krylov seam (S7.1)](Dev-Newton-krylov)
-- [Coupling windows: internals](Dev-Coupling-windows)
-- [Nodal fields: sizing, and parallel vertex ownership](Dev-Nodal-fields)
-- [The coupler-placement track](Dev-Coupler-placement)
-- [The Conformance track](Dev-Conformance)
-- [Python bindings (`pfuse`)](Dev-Python-surface)
-- [Runner device dispatch: status and handoff](Dev-Runner-device-dispatch)
-- [Device-resident execution: arcs, mesh, topology and transport](Dev-Device-resident-arcs)
-- [Roadmap](Dev-Roadmap)
-- [Soma import: per-file and per-case evidence table](Dev-Soma-import)
 
 ### History
