@@ -96,14 +96,21 @@ fuse::CouplingGraph build_graph(std::size_t cells) {
       .intent = fuse::Intent::Requires});
 
   const auto ch = g.add_channel("T_link", t_out, t_in);
-  g.channel(ch).accumulate(fuse::AccumOp::Mean);
+  // validate() requires a channel into an Extensive field to declare that
+  // its transfer conserves the field (E-CONN-CONSERVATION); between these
+  // two coincident meshes the remap is the identity, which does.
+  g.channel(ch).accumulate(fuse::AccumOp::Mean).conservative();
   return g;
 ```
 
 `fuse::Conservation::Extensive` on `T`/`T_bc` is what makes `lower()` emit the `Constrain` operator
 in the dataflow graph. Without it the conservation-check count would be zero and the conservation
-gate vacuous. `g.channel(ch).accumulate(fuse::AccumOp::Mean)` is the field transfer's time treatment
-(glossary: *time integration*): the mean of `left`'s waveform over `right`'s step.
+gate vacuous. Because the target is Extensive, `validate()` requires the channel to declare that
+its transfer conserves the field (`.conservative()`, `E-CONN-CONSERVATION` otherwise); between
+these two coincident meshes the remap is the identity, which does.
+`g.channel(ch).accumulate(fuse::AccumOp::Mean)` is the field transfer's time treatment
+(glossary: *time integration*): the mean of `left`'s waveform over `right`'s step. The example
+calls `fuse::validate()` before `lower()`, as [Quickstart](Quickstart) does.
 
 `left` and `right` are each an ordinary `fuse::Component`. `HeatComponent` (`heat_component.hpp`)
 registers its state array `t_` as `Intent::Provides`, writes the next time level into a scratch

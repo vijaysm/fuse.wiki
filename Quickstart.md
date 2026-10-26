@@ -73,7 +73,10 @@ fuse::CouplingGraph build_graph(std::size_t cells) {
       .intent = fuse::Intent::Requires});
 
   const auto ch = g.add_channel("T_link", t_out, t_in);
-  g.channel(ch).accumulate(fuse::AccumOp::Mean);
+  // validate() requires a channel into an Extensive field to declare that
+  // its transfer conserves the field (E-CONN-CONSERVATION); between these
+  // two coincident meshes the remap is the identity, which does.
+  g.channel(ch).accumulate(fuse::AccumOp::Mean).conservative();
   return g;
 ```
 
@@ -190,6 +193,12 @@ rejected iteration can be re-run. `save_state()` and `capabilities()` are shown 
     }
   }
 
+  // Validate before lowering (docs/user/quickstart.md): every defect at
+  // once, in the terms of the rule that was broken.
+  if (const auto d = fuse::validate(graph); d.has_errors()) {
+    std::cerr << d.to_string();
+    return 1;
+  }
   const auto lowered = lower(graph);
   if (!lowered.ok()) {
     std::cerr << lowered.diags.to_string();

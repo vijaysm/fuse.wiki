@@ -98,6 +98,11 @@ itself:
 
 ```cpp
   const auto flux = g.add_channel("flux", q_out, q_in);
+  // Both flux fields are Conservation::Extensive, and validate() requires a
+  // channel into an Extensive field to declare that its transfer conserves
+  // the field (E-CONN-CONSERVATION); between two coincident meshes the
+  // remap is the identity, which does.
+  g.channel(flux).conservative();
   const auto temp = g.add_channel("wall_temperature", u_out, u_in);
   // The two field transfers close a cycle, so one of them must carry a lag for the
   // graph to be schedulable at all. Inside an implicit coupling group that lag is

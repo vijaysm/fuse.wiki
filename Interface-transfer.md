@@ -238,6 +238,8 @@ implicit coupling group and an accelerator, is `examples/fsi_channel`
 ([FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel)); its channel declarations are:
 
 ```cpp
+  constexpr fuse::Units kMps{.length = 1, .time = -1};
+
   const auto vel_out = g.add_field(beam, fuse::FieldSpec{
       .name = "beam_velocity", .region = r_beam,
       .disc = fuse::Discretization::ContinuousGLL, .order = 1,
@@ -266,8 +268,6 @@ implicit coupling group and an accelerator, is `examples/fsi_channel`
   // (E-SCHED-CYCLE otherwise) -- exactly examples/dn_heat/main.cpp's
   // pattern. Inside the iterate() implicit coupling group below, that lag is precisely
   // what the sweep resolves.
-  g.channel(fch).lag(1).allow_time_level_mismatch(
-      "resolved by the beam-fluid implicit coupling group");
 ```
 
 `build_weights()` (`src/backend/intx_weights.cpp`) recognises both method
