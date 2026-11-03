@@ -66,6 +66,8 @@ The options below are independent of the ladder:
 | `FUSE_ENABLE_PYTHON` | OFF | The `pfuse` Python module, needs pybind11 ([Coupling from Python (`pfuse`)](Python)) |
 | `FUSE_ENABLE_FORTRAN` | ON | The Fortran binding `ffuse` ([Coupling an existing Fortran code](Fortran)); turned off with a message when no Fortran compiler is found |
 | `FUSE_ENABLE_TESTS` | ON | Build the test suite |
+| `FUSE_ENABLE_PHYSICS_KIT` | ON | The optional finite-element component `fuse::physics_kit` ([physics-kit: finite-element building blocks](Physics-kit)); needs nothing beyond the base build |
+| `FUSE_ENABLE_UNIVERSAL` | OFF | The tests that compare `dd`, `qd` and the posit types bit for bit with a stillwater-sc/universal checkout, named by `FUSE_UNIVERSAL_INCLUDE_DIR` (the `include/sw` directory) and compiled with `FUSE_UNIVERSAL_CXX` ([Working with field data](Field-pipeline#double-double-and-quad-double)) |
 | `FUSE_ENABLE_EXCEPTIONS` | ON | OFF makes every refusal report and abort instead of throwing |
 | `FUSE_ENABLE_CUSPARSE` | OFF | cuSOLVER/cuSPARSE sparse LU for the FSI and Gray-Scott examples; needs the Kokkos CUDA backend |
 | `FUSE_LINALG_BACKEND` | `eigen` | `eigen` or `builtin` ([below](#choosing-the-linear-algebra-backend)) |
@@ -190,7 +192,7 @@ set(FUSE_EIGEN_TAG      "3.4.0")
 set(FUSE_ARBORX_VERSION "2.1")
 # Pinned by COMMIT, not just the tag, so a tag that moves upstream cannot
 # silently change what a fetch build compiles. This is the exact commit v2.1
-# resolves to; verified by the lead, and proven here against Kokkos 5.1.0
+# resolves to, and is proven here against Kokkos 5.1.0
 # (UPSTREAMS.lock's [arborx] entry, docs/dev/search.md).
 set(FUSE_ARBORX_COMMIT  "8f89be60bc3797670b9be8843da7dcdbc5f2333f")
 
@@ -202,14 +204,14 @@ option(FUSE_ENABLE_MPI     "Tier 1: MPI transport, CommGraph, epochs across rank
 option(FUSE_ENABLE_MOAB    "Tier 2: MOAB mesh backend, Intx2Mesh, TempestRemap"    OFF)
 option(FUSE_ENABLE_PETSC   "Tier 3: PETSc solver plugin (optional for physics-kit)"   OFF)
 option(FUSE_ENABLE_LOWFIVE "HDF5-VOL interception transport"                        OFF)
-# Restart track (docs/dev/restart.md), Slice 1. Plain HDF5 I/O for restart-to-
+# Restart (docs/dev/restart.md). Plain HDF5 I/O for restart-to-
 # disk and the XDMF sidecar -- never LowFive's VOL property list, so a restart
 # file genuinely reaches disk (docs/user/lowfive.md: LowFive's own interception
 # is in-memory only). Shares find_package(HDF5) and its resolved target with
 # FUSE_ENABLE_LOWFIVE below (one call, hoisted to run for EITHER option) so
 # the two can never resolve to two different HDF5 images when both are ON --
-# the two-HDF5-image hazard the probe below guards against (KNOWN_ISSUES.md
-# D14) therefore does not gain a new case from this option: restart's own
+# the two-HDF5-image hazard the probe below guards against therefore does not
+# gain a new case from this option: restart's own
 # HDF5 usage IS LowFive's own HDF5 target by construction, not a second one.
 option(FUSE_ENABLE_HDF5    "Restart-to-disk writer/reader (plain HDF5, never LowFive's VOL)" OFF)
 # Not a tier: touches only the two examples' sparse direct solves
@@ -219,7 +221,7 @@ option(FUSE_ENABLE_CUSPARSE "cuSOLVER/cuSPARSE device sparse LU for the FSI and 
 option(FUSE_ENABLE_PYTHON  "pybind11 module"                                        OFF)
 option(FUSE_ENABLE_FORTRAN "Fortran participant shim"                               OFF)
 option(FUSE_ENABLE_TESTS   "Build the test suite"                                   ON)
-# physics-kit (docs/dev/physics-kit.md), S8's optional finite-element
+# physics-kit (docs/dev/physics-kit.md), the optional finite-element
 # component. Default ON, unlike FUSE_ENABLE_PYTHON/FORTRAN just above:
 # those add a real third-party dependency (pybind11, a Fortran compiler)
 # this option does not -- physics-kit links only fuse::runtime,
@@ -234,7 +236,7 @@ option(FUSE_ENABLE_PHYSICS_KIT "physics-kit: the optional finite-element compone
 # on-error policy has run; the types and call sites are unconditional either way.
 option(FUSE_ENABLE_EXCEPTIONS "Throw C++ exceptions on errors (OFF = report and abort)" ON)
 
-# FUSE_FP_REPRODUCIBLE (default ON; KNOWN_ISSUES.md D30) lives NEXT TO this
+# FUSE_FP_REPRODUCIBLE (default ON) lives NEXT TO this
 # block in spirit but is declared in cmake/FuseFpPolicy.cmake and
 # include()'d from CMakeLists.txt BEFORE this file, for the same ordering
 # reason FUSE_ENABLE_FORTRAN is declared early there: FuseFpPolicy.cmake's
@@ -268,11 +270,11 @@ endif()
 if(FUSE_ENABLE_MOAB AND NOT FUSE_ENABLE_MPI)
   message(FATAL_ERROR "FUSE_ENABLE_MOAB (tier 2) requires FUSE_ENABLE_MPI (tier 1)")
 endif()
-# PetscToken track (S7.2b), 2026-10-11: FUSE_ENABLE_PETSC no longer requires
-# FUSE_ENABLE_MOAB. The tier-3 "PETSc AND MOAB" bundle this gate used to
+# FUSE_ENABLE_PETSC does not require FUSE_ENABLE_MOAB. The tier-3 "PETSc AND
+# MOAB" bundle this gate used to
 # enforce was built for a PETSc+MOAB PHYSICS KIT (a mesh-aware solver
-# integration, KNOWN_ISSUES.md D32's own "a later rebuild" framing) -- the
-# PETSc SOLVER PLUGIN behind S7's Newton seam (fuse-coupler-petsc,
+# integration) -- the PETSc SOLVER PLUGIN behind the Newton seam
+# (fuse-coupler-petsc,
 # src/petsc/) needs neither MOAB nor a mesh at all: it is a
 # fuse::LinearizationToken (MATMFFD) and a SNES driver over
 # Runner::region_fixed_point_residual()'s plain double arrays, found via
@@ -285,7 +287,7 @@ endif()
 # still links libmpi transitively through PkgConfig::PETSc even with
 # FUSE_HAVE_MPI=0. Whether PetscInitialize() then calls MPI_Init() itself
 # in that case is TO BE MEASURED by test/petsc/init_test.cpp -- see that
-# file and this track's own report for the transition actually observed.
+# file for the transition actually observed.
 # A future MOAB-aware PETSc integration, if one is built, re-adds its OWN
 # FUSE_ENABLE_MOAB requirement at that point rather than this
 # unconditional one.
@@ -385,7 +387,7 @@ target_link_libraries(my_coupling PRIVATE fuse::runtime fuse::backend)
 
 Link only the layers you use: `fuse::model` to describe a coupling, `fuse::runtime` to run one,
 `fuse::backend` for meshes and remap, `fuse::abi` for the C interface. The optional physics-kit
-component is requested by name, `find_package(fuse-coupler CONFIG REQUIRED COMPONENTS physics_kit)`,
+component ([physics-kit: finite-element building blocks](Physics-kit)) is requested by name, `find_package(fuse-coupler CONFIG REQUIRED COMPONENTS physics_kit)`,
 and linked as `fuse::physics_kit`; the request fails at configure time against an install built with
 `FUSE_ENABLE_PHYSICS_KIT=OFF`. Your project must find the same
 Kokkos and fmt that FUSE was built against; the package configuration does this for you when both

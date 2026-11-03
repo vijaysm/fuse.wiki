@@ -18,6 +18,9 @@ many MPI ranks, in one executable or several.
 | Write your own coupled problem | [Graph programming](Graph-programming), [Writing a component](Component-interface), [Drivers](Drivers), [YAML reference](Yaml) |
 | Understand what FUSE compiles and runs | [IR and execution plan](Ir), [Runtime](Runtime), [Environment variables](Environment) |
 | Couple codes in C, Fortran or Python | [Mixing languages](Mixing-languages), [C ABI](C-abi), [Fortran](Fortran), [Python](Python) |
+| Use a Runge-Kutta or Rosenbrock integrator inside a component | [Time integrators](Integrators) |
+| Couple fields in single, half, double-double or dual-number precision, or take derivatives through a coupling | [Number types and mixed precision](Number-types), [Working with field data](Field-pipeline) |
+| Build a finite-element component | [physics-kit](Physics-kit) |
 | Look up a word | [Glossary](Glossary) |
 | Contribute | [CONTRIBUTING](https://github.com/vijaysm/fuse/blob/main/CONTRIBUTING.md) and the [developer guide](https://github.com/vijaysm/fuse/blob/main/docs/dev/index.md) |
 
@@ -51,6 +54,7 @@ many MPI ranks, in one executable or several.
 - [MOAB-free remap for point clouds](Point-cloud-remap)
 - [Several sources writing one field](Combining-writers)
 - [Working with field data](Field-pipeline)
+- [Number types and mixed precision](Number-types)
 - [Worked examples](Examples)
 - [Example portfolio](Portfolio)
 - [mms_pair: explicit coupling, verified against a manufactured solution](Mms-pair)
@@ -62,6 +66,8 @@ many MPI ranks, in one executable or several.
 - [Multiscale coupling](Multiscale)
 - [Learned models and surrogate components](Surrogates)
 - [Linear algebra and Newton-Krylov for users](Linear-algebra)
+- [Time integrators](Integrators)
+- [physics-kit: finite-element building blocks](Physics-kit)
 - [Consistent interpolation and conservative load transfer on 1D interfaces](Interface-transfer)
 - [Gray-Scott: two species, one grid, two clocks](Gray-scott)
 - [Brusselator: multirate implicit coupling and separately built executables](Brusselator)

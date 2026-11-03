@@ -41,7 +41,7 @@ program couple
   status = fuse_field_handle(ctx, "fluid", "heat_flux", heat_flux)
 
   view%handle           = heat_flux%handle
-  view%element_type     = FUSE_ELEMENT_F64
+  view%element_type     = FUSE_ELEMENT_F64      ! or FUSE_ELEMENT_F32 for real(c_float) storage
   view%memspace         = FUSE_MEMSPACE_HOST
   view%ownership        = FUSE_OWNERSHIP_OWNED
   view%components       = heat_flux%components
@@ -80,6 +80,7 @@ component providing `out` and a `downstream` component requiring `in`, four cell
 components from one process for two periods, and reports every refusal through `fuse_last_error`:
 
 ```fortran
+! value.
 program consumer
   use, intrinsic :: iso_c_binding
   use ffuse
@@ -157,7 +158,7 @@ program consumer
     end do
     status = fuse_end_step(ctx, "downstream", report)
     call check(status, "end_step(downstream)")
-  end do
+
   status = fuse_destroy(ctx, in_null, in_null)
   call check(status, "destroy")
 
@@ -180,7 +181,6 @@ contains
     end if
   end subroutine check
 
-end program consumer
 ```
 
 Expected output (exact digits can vary by platform; the `Z16` edit descriptor prints the IEEE bit
@@ -262,7 +262,9 @@ All of kind `integer(c_int32_t)`, with the values of `fuse/abi/types.h`:
 
 - `FUSE_OK`, `FUSE_ERR_INVALID`, `FUSE_ERR_NOTFOUND`, `FUSE_ERR_STATE`, `FUSE_ERR_RUNTIME`,
   `FUSE_ERR_UNSUPPORTED`, `FUSE_ERR_VERSION`
-- `FUSE_ELEMENT_F64`, `FUSE_ELEMENT_I64`
+- `FUSE_ELEMENT_F64`, `FUSE_ELEMENT_I64`, `FUSE_ELEMENT_F32`, `FUSE_ELEMENT_BF16`,
+  `FUSE_ELEMENT_F16`, `FUSE_ELEMENT_DD`, `FUSE_ELEMENT_QD`, `FUSE_ELEMENT_POSIT16`,
+  `FUSE_ELEMENT_POSIT32`
 - `FUSE_MEMSPACE_HOST`, `FUSE_MEMSPACE_DEVICE`
 - `FUSE_OWNERSHIP_OWNED`, `FUSE_OWNERSHIP_GHOSTED`, `FUSE_OWNERSHIP_REPLICATED`
 - `FUSE_CAP_DEVICE_FIELDS`, `FUSE_CAP_CHECKPOINT`, `FUSE_CAP_MPI`, `FUSE_CAP_MPI_CONNECT`,
@@ -323,10 +325,16 @@ can set `struct_size`; pass variables, not expressions.
 | `fuse_view_field(ctx, in, out)` | `fuse_field_ref` | `fuse_field_view` | |
 | `fuse_base_communicator(ctx, in, out)` | `fuse_null` | `fuse_base_communicator_info` | |
 | `fuse_request_restart_point(ctx, in, out)` | `fuse_null` | `fuse_null` | |
+| `fuse_register_adjoint_field(ctx, in, out)` | `fuse_field_view` | `fuse_null` | the adjoint array of a field you drive; see [Coupling an existing C or C++ code](C-abi#reverse-mode) |
+| `fuse_initialize_adjoint(ctx, in, out)` | `fuse_null` | `fuse_null` | collective |
+| `fuse_view_adjoint_field(ctx, in, out)` | `fuse_field_ref` | `fuse_field_view` | |
+| `fuse_run_adjoint(ctx, in, out)` | `fuse_run_request` | `fuse_null` | collective |
+| `fuse_begin_adjoint_step(ctx, in, out)` | `fuse_step_request` | `fuse_step_report` | struct form; the name form is below |
+| `fuse_end_adjoint_step(ctx, in, out)` | `fuse_step_request` | `fuse_step_report` | struct form; the name form is below |
 
 ### Generic overloads for strings
 
-Five names are generic interfaces with a second, string-taking specific, so you never build a
+Seven names are generic interfaces with a second, string-taking specific, so you never build a
 NUL-terminated `c_ptr` by hand at the common call sites:
 
 ```fortran
@@ -334,6 +342,8 @@ status = fuse_load_graph(ctx, yaml_path, out)             ! character(len=*) :: 
 status = fuse_field_handle(ctx, component, field, out)    ! character(len=*) :: component, field
 status = fuse_begin_step(ctx, component, out)             ! character(len=*) :: component
 status = fuse_end_step(ctx, component, out)
+status = fuse_begin_adjoint_step(ctx, component, out)
+status = fuse_end_adjoint_step(ctx, component, out)
 status = fuse_last_error(ctx, message, truncated)         ! character(len=*), intent(out) :: message
                                                           ! logical, intent(out), optional :: truncated
 ```
@@ -394,8 +404,6 @@ species through `fuse_begin_step`, `step_opened`, `requires_checkpoint`/`require
 is C, `V`'s is Fortran, and each is driven through its own language's binding only.
 
 ```fortran
-  function v_loop_step(ctx, vh, req, v_in, v_out, out_rep, out_begin_rep) &
-      result(status) bind(C, name="bruss_v_loop_step")
     type(c_ptr), value :: ctx
     type(c_ptr), value :: vh
     type(fuse_step_request), intent(inout) :: req
@@ -427,8 +435,8 @@ is C, `V`'s is Fortran, and each is driven through its own language's binding on
     if (out_begin_rep%step_opened == 0) then
       out_rep = fuse_step_report()
       out_rep%struct_size = int(c_sizeof(out_rep), c_int32_t)
-      out_rep%next_component = out_begin_rep%next_component
-      status = FUSE_OK
+      ! v_main.f90's own loop has exactly
+      ! one way to notice a period has closed: `if (rep%next_component
       return
     end if
 
@@ -445,6 +453,8 @@ is C, `V`'s is Fortran, and each is driven through its own language's binding on
 
     status = fuse_end_step(fctx, req, out_rep)
   end function v_loop_step
+
+end module v_loop_mod
 ```
 
 `v_main.f90` wraps it in an MPI program. The FUSE-facing part, with the physics calls left out, is
@@ -453,7 +463,6 @@ registrations, priming the export before `fuse_initialize`, and a loop that call
 until `end_step` reports `next_component == -1`:
 
 ```fortran
-  status = fuse_create(ctx, nothing, made)
   call check(status, "create")
   ctx%ptr = made%ctx
 
@@ -468,14 +477,10 @@ until `end_step` reports `next_component == -1`:
   ! from the loaded graph and connects accordingly.
   my_component_name = "V" // c_null_char
   setup%communicator = int(MPI_COMM_WORLD, c_int64_t)
-  setup%has_communicator = 1_c_int32_t
+  ! MPI_COMM_WORLD's own Fortran handle is 0 under
   setup%my_component = c_loc(my_component_name)
   status = fuse_setup(ctx, setup, nothing)
   call check(status, "setup")
-  nu = bruss_owned_size(nx_u, ny_u, v_rank, v_size)
-  allocate(v_out(nu), v_in(nu))
-  v_out = 0.0d0
-  v_in = 0.0d0
 
   status = fuse_field_handle(ctx, "V", "v_out", v_out_ref)
   call check(status, "field_handle(v_out)")
@@ -497,31 +502,36 @@ until `end_step` reports `next_component == -1`:
   view%data = c_loc(v_in)
   status = fuse_register_field(ctx, view, nothing)
   call check(status, "register_field(v_in)")
-  ! P_VU(V0) into the storage registered for v_out: the Runner primes the
-  ! first window's t=0 sample from it at fuse_initialize (shim.h, and
-  ! u_main.c's own matching block). Left at zero, U's first window started
-  ! from a V that did not exist.
-  call bruss_v_provided(vh, c_loc(v_out))
+
+  ! delivery_field (docs/user/c-abi.md's own protocol) names the
+  ! delivering channel's own SOURCE field -- "u_out" for the channel this
+  ! component CONSUMES (a2b's own source, not "v_in", its own target) --
+  ! so matching it needs the PEER's own field handle, not just this
 
   status = fuse_initialize(ctx, nothing, nothing)
   call check(status, "initialize")
-  do p = 0, periods - 1
-    ! This process hosts only "V" (shim.h's own precedent) -- like
-    ! u_main.c, it never needs next_component: no other component is
-    ! ever due on this process's own ranks, so it simply loops calling
-    ! v_loop_step() for "V" until the PERIOD closes.
+
+  ! One writer per --log path (rank 0); every rank still computes the
+  ! mean below, since bruss_v_state_mean is a collective over V's ranks.
+  if (v_rank == 0) then
+    open(newunit=log_unit, file=trim(log_path), status="replace", action="write")
     do
       status = v_loop_step(ctx%ptr, vh, req, c_loc(v_in), c_loc(v_out), rep, begin_rep)
       call check(status, "v_loop_step")
-      if (rep%next_component == -1) exit  ! period complete
-    end do
 
-    mean_v = bruss_v_state_mean(vh)  ! collective, see window 0
-    if (v_rank == 0) write(log_unit, '(A,I0,A,ES25.17E3,A,ES25.17E3)') &
+      ! docs/user/c-abi.md's own `delivery_pending`/`delivery_field`
+      ! protocol: on a report naming field F, write F if producing it or
+      ! read F if consuming it, then begin_step() again -- never
+      ! elsewhere, and never both unconditionally (a graph with more
         "window=", p + 1, " mean_v=", mean_v, " exchange_in=", bruss_v_exchange_in(vh)
   end do
-  status = fuse_destroy(ctx, nothing, nothing)
-  call check(status, "destroy")
+
+  if (v_rank == 0) close(log_unit)
+  call bruss_v_destroy(vh)
+  deallocate(v_out, v_in)
+
+  ! never reached) after this process's own last v_lowfive_write_export/
+  ! v_lowfive_read_import call and before tearing down MPI --
 ```
 
 A process hosting only one externally driven component, as here, never needs to know what comes
@@ -562,8 +572,9 @@ this section is the Fortran mechanics.
 `type, bind(C) :: fuse_provider_abi_v1`
 : The table, bit-for-bit the C layout: `struct_size`, `abi_version`, then one `type(c_funptr)`
   per entry in table order: `version`, `create`, `destroy`, `describe`, `bind`, `advance`,
-  `save_state`, `restore_state`, `capabilities`, `save_restart_blob`, `load_restart_blob`. All
-  default to `c_null_funptr`.
+  `save_state`, `restore_state`, `capabilities`, `save_restart_blob`, `load_restart_blob`,
+  `bind_adjoint`, `advance_adjoint` (the last two for the reverse sweep, [Writing a provider plugin (C and Fortran)](Providers#adjoint-of-a-plugin)).
+  All default to `c_null_funptr`.
 
 `ffuse_provider_<entry>_proc`
 : One abstract interface per entry, so your own `bind(C)` procedure is checked against the expected
@@ -897,10 +908,65 @@ There is no shipped generic driver executable: the Brusselator programs are exam
 physics. See [Writing a driver: command line, YAML and configuration](Drivers) for the C++ side of the same question and [YAML reference](Yaml) for the file
 format.
 
+## Element types, double-double values and gradients
+
+`view%element_type` says what the storage `view%data` holds; the C interface's
+[element types](C-abi#fields-field_handle-and-register_field) apply unchanged. The graph counts
+binary64 numbers per entity, and `view%components` counts values of the element type, so for the
+types that are more than one number the two differ by the number of limbs. A scalar double-double
+field, declared with `components: 2`, is an array of (hi, lo) pairs, which Fortran spells with the
+limb index first:
+
+```fortran
+  real(c_double), target :: d(2, 100)      ! hi = d(1, i), lo = d(2, i), for 100 cells
+  ...
+  view%element_type     = FUSE_ELEMENT_DD
+  view%components       = heat_flux%components / 2   ! values per cell: 1, not 2
+  view%count            = 100_c_int64_t
+  view%owned_count      = 100_c_int64_t
+  view%stride           = 1_c_int64_t                ! counted in values, not in numbers
+  view%component_stride = 1_c_int64_t
+  view%data             = c_loc(d)
+```
+
+A quad-double value is `real(c_double) :: x(4, n)`, `FUSE_ELEMENT_QD`, and the graph declares
+`components: 4`. The coupler does its sums and remaps in the type and delivers every limb.
+
+A posit is its bit pattern: `integer(c_int16_t), target :: p(100)` with `FUSE_ELEMENT_POSIT16`, or
+`integer(c_int32_t)` with `FUSE_ELEMENT_POSIT32`, and the graph declares the ordinary `components: 1`.
+The pattern is a two's complement integer whose order is the order of the values, and the single
+pattern with only the sign bit set (`-32768` as `c_int16_t`) is NaR. Fortran has no posit type, so
+the program that computes in posits converts its own values to and from patterns; the coupler
+converts the pattern to binary64 and back as for the other Storage formats
+([Working with field data](Field-pipeline#storage-types-posit16-and-posit32)).
+`test/abi/fortran/posit_consumer.f90` is a complete program that registers `posit16`, `posit32` and
+mixed binary64-to-posit16 channels and checks the patterns that arrive.
+
+A component that carries a forward-mode derivative with respect to two parameters keeps a value
+and its two derivatives together, `real(c_double), target :: u(3, 100)`, declares `components: 3`
+in the graph, and says which of them are gradient:
+
+```fortran
+  view%element_type    = FUSE_ELEMENT_F64
+  view%components      = 3
+  view%stride          = 3_c_int64_t                ! consecutive cells are 3 numbers apart
+  view%component_stride = 1_c_int64_t
+  view%gradient_size   = 2                          ! the last two are the gradient of the first
+```
+
+Remap, delivery and the sum, mean and integral accumulations then carry the gradient along with the
+value; a channel that accumulates the field by minimum or maximum is refused (`E-RT-GRADIENT-MINMAX`).
+`gradient_size` defaults to `0`.
+
+`test/abi/fortran/arithmetic_consumer.f90` is a complete program doing both over one coupling: it
+registers a double-double field and a gradient field on each of two components, checks bit for bit that
+every limb and every gradient entry arrives, and checks what `fuse_view_field` reports back. Its graph
+is `test/abi/fortran/install_consumer/dd_two_component.yaml`.
+
 ## Limitations
 
-- The participant limits in [Coupling an existing C or C++ code](C-abi#limitations) apply: only `FUSE_ELEMENT_F64` fields in host
-  memory, no `FUSE_OWNERSHIP_GHOSTED`, one open step per context, no restart file from the
+- The participant limits in [Coupling an existing C or C++ code](C-abi#limitations) apply: no `FUSE_ELEMENT_I64` field, fields in
+  host memory only, no `FUSE_OWNERSHIP_GHOSTED`, one open step per context, no restart file from the
   participant side.
 - A Fortran participant links two ABI libraries (`fuse::abi-fortran` and the shared `fuse::abi`);
   `fuse::abi-static` does not link for an installed consumer.

@@ -100,16 +100,16 @@ Neumann participant:
   cfg.eta_min = 1e-4;
   // substrate left at its default (Native): the
                            // OUTER region-level Newton-Krylov driver is
-                           // ALWAYS fuse::num::solve() in this track --
+                           // ALWAYS fuse::num::solve() here --
                            // the PETSc substrate lives entirely INSIDE
                            // NeumannHalfPetsc's own linearization(),
                            // invisible to this driver (component.hpp's
                            // own LinearizationToken is substrate-blind by
-                           // design). NewtonConfig::substrate (D32 Sec.
-                           // 11) is a DIFFERENT axis -- which solver
-                           // drives the REGION, fuse::num::solve() or
+                           // design). NewtonConfig::substrate is a
+                           // DIFFERENT axis -- which solver drives the
+                           // REGION, fuse::num::solve() or
                            // fuse::petsc::solve()/SNES -- not used by
-                           // this track at all.
+                           // this example at all.
   g.iterate({flux, temp})
       .name("reaction_diffusion")
       .until(std::move(crit))

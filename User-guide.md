@@ -20,7 +20,8 @@ Pages are grouped by what you are trying to do. [Glossary](Glossary) defines eve
 [Building a coupling graph in code](Graph-programming) is the complete guide to building a coupling graph in code and
 [YAML reference](Yaml) the reference for the same graph as a file. [A map of the public API](Api-overview) maps the public namespaces. [The fluent API and its rules](Fluent-api) covers the chaining idiom and its
 rules, [Where a component runs](Placement) and [PE layouts from the command line](Layouts) where components run, [Several sources writing one field](Combining-writers) several
-sources into one field, and [Working with field data](Field-pipeline) reading field data lazily.
+sources into one field, [Working with field data](Field-pipeline) reading field data lazily, and [Number types and mixed precision](Number-types)
+fields in single, half, posit, double-double or dual-number types.
 
 ## Compiling and running
 
@@ -38,7 +39,9 @@ coupled interface between differently discretised solvers.
 
 [Deciding when a coupled iteration has converged](Convergence) explains how an implicit coupling decides it is done,
 [Coupling two clocks over a window, not a tick](Coupling-windows) couples components that do not share a time grid, and
-[Linear algebra and Newton-Krylov for users](Linear-algebra) covers the solvers behind Newton-Krylov coupling. [Multiscale coupling](Multiscale) covers
+[Linear algebra and Newton-Krylov for users](Linear-algebra) covers the solvers behind Newton-Krylov coupling and [Time integrators](Integrators) the
+Runge-Kutta and Rosenbrock time integrators a component can step with. [physics-kit: finite-element building blocks](Physics-kit) is the
+optional finite-element library for writing a discretisation-based component. [Multiscale coupling](Multiscale) covers
 multiscale coupling and [Learned models and surrogate components](Surrogates) learned models as components.
 
 ## Bringing your own code

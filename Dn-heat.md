@@ -139,6 +139,11 @@ itself:
   return g;
 ```
 
+Both flux fields are `Extensive`, so `validate()` requires the `flux` channel to declare
+`.conservative()` (`E-CONN-CONSERVATION` otherwise); between the two coincident meshes the remap is
+the identity, which does conserve. The example calls `fuse::validate()` before `lower()` and the
+graph passes it ([Quickstart](Quickstart)).
+
 > **Warning**
 >
 > A convergence criterion must measure every field transfer in the cycle. Deleting either `crit.add(...)`
