@@ -238,36 +238,36 @@ implicit coupling group and an accelerator, is `examples/fsi_channel`
 ([FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel)); its channel declarations are:
 
 ```cpp
-  constexpr fuse::Units kMps{.length = 1, .time = -1};
+        else if (filter_override == "qr1") cfg.filter = fuse::FilterKind::QR1;
+        else if (filter_override == "qr2") cfg.filter = fuse::FilterKind::QR2;
+        else if (filter_override == "qr3") cfg.filter = fuse::FilterKind::QR3;
+        else throw std::invalid_argument("E-EXAMPLE-ACCEL: unknown --accel-filter '" +
+                                         filter_override + "'; use none|qr1|qr2|qr3");
+      }
+      return cfg;
+    }
+    default:
+      return fuse::AccelConfig{.kind = *kind, .initial_relaxation = 0.5};
+  }
+}
 
-  const auto vel_out = g.add_field(beam, fuse::FieldSpec{
-      .name = "beam_velocity", .region = r_beam,
-      .disc = fuse::Discretization::ContinuousGLL, .order = 1,
-      .units = kMps, .conservation = fuse::Conservation::Intensive,
-      .intent = fuse::Intent::Provides});
-  const auto vel_in = g.add_field(fluid, fuse::FieldSpec{
-      .name = "fluid_velocity_in", .region = r_fluid,
-      .units = kMps, .conservation = fuse::Conservation::Intensive,
-      .intent = fuse::Intent::Requires});
-  const auto vch = g.add_channel("wall_velocity", vel_out, vel_in);
-  g.channel(vch).remap_method("consistent");
+fuse::Rational rationalize_dt(double dt) {
+  const auto num = static_cast<std::int64_t>(std::llround(dt * 1.0e6));
+  return fuse::Rational{num, 1'000'000};
+}
 
-  const auto force_out = g.add_field(fluid, fuse::FieldSpec{
-      .name = "fluid_force", .region = r_fluid, .units = fuse::units::kNewton,
-      .conservation = fuse::Conservation::Extensive,
-      .intent = fuse::Intent::Provides});
-  const auto load_in = g.add_field(beam, fuse::FieldSpec{
-      .name = "beam_load", .region = r_beam,
-      .disc = fuse::Discretization::ContinuousGLL, .order = 1,
-      .units = fuse::units::kNewton, .conservation = fuse::Conservation::Extensive,
-      .intent = fuse::Intent::Requires});
-  const auto fch = g.add_channel("wall_force", force_out, load_in);
-  g.channel(fch).remap_method("consistent-transpose").conservative();
-  // The velocity and force field transfers close a cycle within the coupling cycle, so
-  // one of them must carry a lag for the graph to be schedulable at all
-  // (E-SCHED-CYCLE otherwise) -- exactly examples/dn_heat/main.cpp's
-  // pattern. Inside the iterate() implicit coupling group below, that lag is precisely
-  // what the sweep resolves.
+fuse::CouplingGraph build_graph(std::size_t nx_beam, std::size_t nx_fluid,
+                               fuse::AccelConfig accel, double dt,
+                               int max_iterations) {
+  fuse::CouplingGraph g;
+  const auto m_beam = g.add_mesh(fuse::MeshDecl{
+      .name = "beam_iface", .source = "generated:line:" + std::to_string(nx_beam)});
+  const auto m_fluid = g.add_mesh(fuse::MeshDecl{
+      .name = "fluid_iface",
+      .source = "generated:line:" + std::to_string(nx_fluid)});
+  const auto r_beam =
+      g.add_region(fuse::Region{.name = "r_beam", .mesh = m_beam, .dimension = 1});
+  const auto r_fluid = g.add_region(
 ```
 
 `build_weights()` (`src/backend/intx_weights.cpp`) recognises both method
