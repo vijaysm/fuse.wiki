@@ -133,6 +133,7 @@ writes a two-component graph as YAML, drives both components from one process, a
 downstream component received:
 
 ```c
+
 int main(void) {
   const fuse_participant_abi_v1* t = fuse_coupler_abi(FUSE_ABI_VERSION);
   require(t != NULL, "fuse_coupler_abi(FUSE_ABI_VERSION) returned NULL");
@@ -220,7 +221,6 @@ int main(void) {
   require(t->destroy(co.ctx, NULL, NULL) == FUSE_OK, "destroy failed");
   if (failures == 0) fprintf(stderr, "installed C consumer ok\n");
   return failures == 0 ? 0 : 1;
-}
 ```
 
 Expected output (exact digits can vary by platform; `%a` prints hexadecimal floating point, so
@@ -390,6 +390,7 @@ time. Its members:
 `examples/brusselator/participants/u_main.c` sets this up for an MPI run of component `U`:
 
 ```c
+  src.yaml_path = graph_path;
   rc = t->load_graph(ctx, &src, NULL);
   if (rc != FUSE_OK) fail(ctx, "load_graph", rc);
 
@@ -409,7 +410,6 @@ time. Its members:
   setup.has_communicator = 1;
   setup.my_component = "U";
   rc = t->setup(ctx, &setup, NULL);
-  if (rc != FUSE_OK) fail(ctx, "setup", rc);
 ```
 
 ### Recovering the base communicator
@@ -570,6 +570,7 @@ Resolve the handles of the fields you produce and consume once with `field_handl
 `delivery_field` against them, and act only on a match. `u_main.c` does exactly this:
 
 ```c
+
         /* docs/user/c-abi.md's own `delivery_pending`/`delivery_field`
          * protocol: on a report naming field F, write F if producing it
          * or read F if consuming it, then begin_step() again -- never
@@ -586,7 +587,6 @@ Resolve the handles of the fields you produce and consume once with `field_handl
           } else if (begin_rep.delivery_field == v_out_peer_ref.handle) {
             u_lowfive_read_import(t, ctx, &u_in_ref);
           }
-        }
 ```
 
 ## `view_field` and window buffers
@@ -616,6 +616,7 @@ Two kinds of process use it:
   no field. `examples/brusselator/participants/coupler_main.c` is this program:
 
   ```c
+    co.struct_size = sizeof(co);
     fuse_status rc = t->create(NULL, NULL, &co);
     if (rc != FUSE_OK) fail(NULL, "create", rc);
     fuse_ctx* ctx = co.ctx;
@@ -633,13 +634,13 @@ Two kinds of process use it:
     setup.communicator = (int64_t)MPI_Comm_c2f(MPI_COMM_WORLD);
     /* MPI_Comm_c2f(MPI_COMM_WORLD) is 0 under Open MPI,
      * which this struct's older sentinel read as "no communicator" -- set
-     * has_communicator so fuse_setup() knows 0 really is this process's own
+    rc = t->setup(ctx, &setup, NULL);
     if (rc != FUSE_OK) fail(ctx, "setup", rc);
 
     /* This rank joins the
-     * SAME collective split U's and V's own physics ranks join
+    /* No field, no step -- a Coupler component is never advanced. But the
      * period's own collectives (the Transport/Remap routed through this
-     * rank) still need executing, the SAME --periods U's/V's own
+      req.struct_size = sizeof(req);
       req.periods = periods;
       rc = t->run(ctx, &req, NULL);
       if (rc != FUSE_OK) fail(ctx, "run", rc);
@@ -650,7 +651,6 @@ Two kinds of process use it:
 
     /* Harmless no-op on this rank (bruss_lowfive_attach() is
      * never called here, so there is nothing for this to flush or free --
-     * lowfive_attach.h's own doc comment states the "regardless of
   ```
 
 - A program whose graph names only plugin components (`launch: {mode: plugin, ...}`).
@@ -854,6 +854,7 @@ species through `begin_step`, `step_opened`, `requires_checkpoint`/`requires_res
 `end_step`, with no FUSE-specific logic anywhere else in that program:
 
 ```c
+
 fuse_status u_loop_step(fuse_ctx* ctx, bruss_u_handle* uh, fuse_step_request* req,
                         double* u_in, double* u_out,
                         fuse_step_report* out_rep,
@@ -878,7 +879,7 @@ fuse_status u_loop_step(fuse_ctx* ctx, bruss_u_handle* uh, fuse_step_request* re
    * function only reports FUSE_OK with *out_rep left zeroed. */
   if (!out_begin_rep->step_opened) {
     memset(out_rep, 0, sizeof(*out_rep));
-    out_rep->struct_size = sizeof(*out_rep);
+     * looping for those, exactly as it already did. */
     out_rep->next_component = out_begin_rep->next_component;
     return FUSE_OK;
   }
@@ -894,7 +895,6 @@ fuse_status u_loop_step(fuse_ctx* ctx, bruss_u_handle* uh, fuse_step_request* re
   memset(out_rep, 0, sizeof(*out_rep));
   out_rep->struct_size = sizeof(*out_rep);
   return t->end_step(ctx, req, out_rep);
-}
 ```
 
 The Fortran side of the same Brusselator pair, `V`'s `v_loop_step()`, is in [Coupling an existing Fortran code](Fortran). The

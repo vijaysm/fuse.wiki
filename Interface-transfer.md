@@ -238,6 +238,7 @@ implicit coupling group and an accelerator, is `examples/fsi_channel`
 ([FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel)); its channel declarations are:
 
 ```cpp
+        if (filter_override == "none") cfg.filter = fuse::FilterKind::None;
         else if (filter_override == "qr1") cfg.filter = fuse::FilterKind::QR1;
         else if (filter_override == "qr2") cfg.filter = fuse::FilterKind::QR2;
         else if (filter_override == "qr3") cfg.filter = fuse::FilterKind::QR3;
@@ -267,7 +268,6 @@ fuse::CouplingGraph build_graph(std::size_t nx_beam, std::size_t nx_fluid,
       .source = "generated:line:" + std::to_string(nx_fluid)});
   const auto r_beam =
       g.add_region(fuse::Region{.name = "r_beam", .mesh = m_beam, .dimension = 1});
-  const auto r_fluid = g.add_region(
 ```
 
 `build_weights()` (`src/backend/intx_weights.cpp`) recognises both method

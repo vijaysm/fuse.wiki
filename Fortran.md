@@ -80,6 +80,7 @@ component providing `out` and a `downstream` component requiring `in`, four cell
 components from one process for two periods, and reports every refusal through `fuse_last_error`:
 
 ```fortran
+! is a formatting mismatch between the two programs, not a bug in either
 ! value.
 program consumer
   use, intrinsic :: iso_c_binding
@@ -157,7 +158,7 @@ program consumer
         "] = ", transfer(down_storage(i), 0_c_int64_t)
     end do
     status = fuse_end_step(ctx, "downstream", report)
-    call check(status, "end_step(downstream)")
+  end block
 
   status = fuse_destroy(ctx, in_null, in_null)
   call check(status, "destroy")
@@ -180,7 +181,6 @@ contains
       stop 1
     end if
   end subroutine check
-
 ```
 
 Expected output (exact digits can vary by platform; the `Z16` edit descriptor prints the IEEE bit
@@ -404,6 +404,7 @@ species through `fuse_begin_step`, `step_opened`, `requires_checkpoint`/`require
 is C, `V`'s is Fortran, and each is driven through its own language's binding only.
 
 ```fortran
+      result(status) bind(C, name="bruss_v_loop_step")
     type(c_ptr), value :: ctx
     type(c_ptr), value :: vh
     type(fuse_step_request), intent(inout) :: req
@@ -436,7 +437,7 @@ is C, `V`'s is Fortran, and each is driven through its own language's binding on
       out_rep = fuse_step_report()
       out_rep%struct_size = int(c_sizeof(out_rep), c_int32_t)
       ! v_main.f90's own loop has exactly
-      ! one way to notice a period has closed: `if (rep%next_component
+      status = FUSE_OK
       return
     end if
 
@@ -454,7 +455,6 @@ is C, `V`'s is Fortran, and each is driven through its own language's binding on
     status = fuse_end_step(fctx, req, out_rep)
   end function v_loop_step
 
-end module v_loop_mod
 ```
 
 `v_main.f90` wraps it in an MPI program. The FUSE-facing part, with the physics calls left out, is
@@ -463,6 +463,7 @@ registrations, priming the export before `fuse_initialize`, and a loop that call
 until `end_step` reports `next_component == -1`:
 
 ```fortran
+  status = fuse_create(ctx, nothing, made)
   call check(status, "create")
   ctx%ptr = made%ctx
 
@@ -477,7 +478,7 @@ until `end_step` reports `next_component == -1`:
   ! from the loaded graph and connects accordingly.
   my_component_name = "V" // c_null_char
   setup%communicator = int(MPI_COMM_WORLD, c_int64_t)
-  ! MPI_COMM_WORLD's own Fortran handle is 0 under
+  setup%has_communicator = 1_c_int32_t
   setup%my_component = c_loc(my_component_name)
   status = fuse_setup(ctx, setup, nothing)
   call check(status, "setup")
@@ -506,7 +507,7 @@ until `end_step` reports `next_component == -1`:
   ! delivery_field (docs/user/c-abi.md's own protocol) names the
   ! delivering channel's own SOURCE field -- "u_out" for the channel this
   ! component CONSUMES (a2b's own source, not "v_in", its own target) --
-  ! so matching it needs the PEER's own field handle, not just this
+  call bruss_v_provided(vh, c_loc(v_out))
 
   status = fuse_initialize(ctx, nothing, nothing)
   call check(status, "initialize")
@@ -514,7 +515,7 @@ until `end_step` reports `next_component == -1`:
   ! One writer per --log path (rank 0); every rank still computes the
   ! mean below, since bruss_v_state_mean is a collective over V's ranks.
   if (v_rank == 0) then
-    open(newunit=log_unit, file=trim(log_path), status="replace", action="write")
+    ! v_loop_step() for "V" until the PERIOD closes.
     do
       status = v_loop_step(ctx%ptr, vh, req, c_loc(v_in), c_loc(v_out), rep, begin_rep)
       call check(status, "v_loop_step")
@@ -522,16 +523,15 @@ until `end_step` reports `next_component == -1`:
       ! docs/user/c-abi.md's own `delivery_pending`/`delivery_field`
       ! protocol: on a report naming field F, write F if producing it or
       ! read F if consuming it, then begin_step() again -- never
-      ! elsewhere, and never both unconditionally (a graph with more
+    if (v_rank == 0) write(log_unit, '(A,I0,A,ES25.17E3,A,ES25.17E3)') &
         "window=", p + 1, " mean_v=", mean_v, " exchange_in=", bruss_v_exchange_in(vh)
   end do
 
   if (v_rank == 0) close(log_unit)
   call bruss_v_destroy(vh)
   deallocate(v_out, v_in)
-
+  ! unconditionally (harmless no-op when !use_lowfive or the attach was
   ! never reached) after this process's own last v_lowfive_write_export/
-  ! v_lowfive_read_import call and before tearing down MPI --
 ```
 
 A process hosting only one externally driven component, as here, never needs to know what comes
@@ -602,6 +602,7 @@ Its table variable must be `save, target`, because FUSE keeps the pointer for th
 suite can compare the two bit for bit):
 
 ```fortran
+! "Provider direction").
 module linear_provider_impl
   use, intrinsic :: iso_c_binding
   use ffuse, only: fuse_null, fuse_version_info, fuse_capability_set, &
@@ -795,7 +796,6 @@ function fuse_provider_abi(abi_version) result(ptr) bind(C, name="fuse_provider_
   type(c_ptr) :: ptr
 
   ptr = linear_provider_bootstrap(abi_version)
-end function fuse_provider_abi
 ```
 
 Inside your procedures, `self` is the `c_ptr` your `create` returned: recover your instance with

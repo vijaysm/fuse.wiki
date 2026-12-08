@@ -506,6 +506,7 @@ host context from `KOKKOS_DEVICE_ID`, or `local_rank % device_count` when the va
 entries as the explicit "nothing to capture" default. The two-field `bind()` is the one to study:
 
 ```c
+
 typedef struct {
   double* out_ptr;      /* bound storage for FUSE_TEST_AFFINE_PROVIDES_FIELD */
   size_t  out_count;    /* entities in out_ptr; 0 until bind() runs */
@@ -645,7 +646,7 @@ static fuse_status p_save_state(fuse_provider_ctx* self, const fuse_null* in, fu
       inst->saved_count = 0;
       return FUSE_ERR_RUNTIME;
     }
-    inst->saved_count = inst->out_count;
+     * that capture ever sees the poison instead of a real value. */
     for (size_t i = 0; i < inst->saved_count; ++i) {
       inst->saved[i] = NAN;
     }
@@ -679,7 +680,7 @@ static fuse_status p_restore_state(fuse_provider_ctx* self, const fuse_null* in,
 static fuse_status p_capabilities(fuse_provider_ctx* self, const fuse_null* in, fuse_capability_set* out) {
   (void)self; (void)in;
   if (out == NULL) return FUSE_ERR_INVALID;
-  out->struct_size = sizeof(fuse_capability_set);
+   * below are the documented no-op default, not a real implementation). */
   out->flags = FUSE_CAP_CHECKPOINT;
   return FUSE_OK;
 }
@@ -719,7 +720,6 @@ __attribute__((visibility("default")))
 const fuse_provider_abi_v1* fuse_provider_abi(uint32_t abi_version) {
   if (abi_version != FUSE_ABI_VERSION) return NULL;
   return &g_table;
-}
 ```
 
 ## Writing a plugin in Fortran
@@ -732,6 +732,7 @@ to assign each one via `c_funloc`, and `ffuse_provider_bootstrap()` to answer th
 `test/abi/plugins/linear_provider.f90` is the complete Fortran twin of the C linear provider:
 
 ```fortran
+! "Provider direction").
 module linear_provider_impl
   use, intrinsic :: iso_c_binding
   use ffuse, only: fuse_null, fuse_version_info, fuse_capability_set, &
@@ -925,7 +926,6 @@ function fuse_provider_abi(abi_version) result(ptr) bind(C, name="fuse_provider_
   type(c_ptr) :: ptr
 
   ptr = linear_provider_bootstrap(abi_version)
-end function fuse_provider_abi
 ```
 
 Build it against `fuse::abi-fortran` and `fuse::abi` (a provider-only plugin never calls
