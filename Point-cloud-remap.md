@@ -394,6 +394,7 @@ g.channel(ch).remap_method("mls:degree=2,k=12,radial=wendland2");
 
 - [Geometry and the remap ladder](Geometry) for the supermesh alternative, the method strings and a complete coupler run
 - [Consistent interpolation and conservative load transfer on 1D interfaces](Interface-transfer) for the nodal interpolation `H`, the other pointwise method
+- [Finite-element field transfer (physics-kit)](Fe-field-transfer) for the physics-kit finite-element transfer operators
 - [Persisting a transfer map](Transfer-maps) for persisting the resulting weights
 - [Meshes, backends and partitioning](Meshes) for the mesh backends that supply the points
 

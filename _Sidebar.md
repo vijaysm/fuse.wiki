@@ -2,6 +2,7 @@
 
 **User guide**
 - [User guide](User-guide)
+- [What FUSE can do](Capabilities)
 - [Getting started](Getting-started)
 - [Concepts](Concepts)
 - [Cookbook](Cookbook)
@@ -42,6 +43,7 @@
 - [Time integrators](Integrators)
 - [physics-kit: finite-element building blocks](Physics-kit)
 - [Consistent interpolation and conservative load transfer on 1D interfaces](Interface-transfer)
+- [Finite-element field transfer (physics-kit)](Fe-field-transfer)
 - [Gray-Scott: two species, one grid, two clocks](Gray-scott)
 - [Brusselator: multirate implicit coupling and separately built executables](Brusselator)
 - [FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel)

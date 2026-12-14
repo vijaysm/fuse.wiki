@@ -12,6 +12,7 @@ many MPI ranks, in one executable or several.
 
 | You want to | Read |
 |---|---|
+| See what FUSE can do, with measured results | [What FUSE can do](Capabilities) |
 | Build FUSE, run a coupling and learn to read what it prints | [Getting started](Getting-started), then [Quickstart](Quickstart) and [Concepts](Concepts) |
 | Do a specific task | [Cookbook](Cookbook), [Examples](Examples), [Portfolio](Portfolio), [Troubleshooting](Troubleshooting) |
 | Run at scale or reproducibly | [Power-user guide](Power-users), [Placement](Placement), [Build guide](Build) |
@@ -29,6 +30,7 @@ many MPI ranks, in one executable or several.
 ### User guide
 
 - [User guide](User-guide)
+- [What FUSE can do](Capabilities)
 - [Getting started](Getting-started)
 - [Concepts](Concepts)
 - [Cookbook](Cookbook)
@@ -69,6 +71,7 @@ many MPI ranks, in one executable or several.
 - [Time integrators](Integrators)
 - [physics-kit: finite-element building blocks](Physics-kit)
 - [Consistent interpolation and conservative load transfer on 1D interfaces](Interface-transfer)
+- [Finite-element field transfer (physics-kit)](Fe-field-transfer)
 - [Gray-Scott: two species, one grid, two clocks](Gray-scott)
 - [Brusselator: multirate implicit coupling and separately built executables](Brusselator)
 - [FSI channel: an unsteady-Stokes channel with an Euler-Bernoulli wall beam](Fsi-channel)

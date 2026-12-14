@@ -6,6 +6,7 @@ Pages are grouped by what you are trying to do. [Glossary](Glossary) defines eve
 
 | Page | For |
 |---|---|
+| [What FUSE can do](Capabilities) | Every capability area with a measured result and its figure |
 | [Building FUSE](Build) | What to install and which options to turn on |
 | [Getting started](Getting-started) | Build, run and read a first coupling |
 | [Concepts](Concepts) | The mental model, before you write code |
